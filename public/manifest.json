@@ -1,0 +1,18 @@
+{
+  "name": "VivaPlay | Premium IPTV",
+  "short_name": "VivaPlay",
+  "description": "Premium IPTV Player for Android and Web",
+  "start_url": "/player.html",
+  "display": "fullscreen",
+  "background_color": "#070a17",
+  "theme_color": "#00d2ff",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/716/716429.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

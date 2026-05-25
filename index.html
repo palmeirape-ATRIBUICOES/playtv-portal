@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TYPLAY | O Futuro da sua TV</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#00d2ff">
+</head>
+<body>
+    <script>window.location.href = 'player.html';</script>
+    <div class="bg-glow"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo-container">
+            <img src="typlay_logo_modern_1778022070960.png" alt="TYPLAY" class="logo-img">
+            <span class="logo-text">TYPLAY</span>
+        </a>
+        <div class="nav-links">
+            <a href="#inicio">Início</a>
+            <a href="#ativar">Ativar App</a>
+            <a href="#downloads">Downloads</a>
+            <a href="#revenda">Revenda</a>
+        </div>
+        <button class="btn-main btn-primary" style="padding: 0.6rem 1.5rem; font-size: 0.8rem;" onclick="showDashboard()">
+            <i class="fas fa-user-shield"></i> Painel Admin
+        </button>
+    </nav>
+
+    <!-- Main Landing Page Content -->
+    <div id="landing-page">
+        <!-- Hero Section -->
+        <section class="hero" id="inicio">
+            <div class="hero-content">
+                <h1>Sua TV, Suas Regras.<br><span style="color: var(--primary);">Sem Limites.</span></h1>
+                <p>O player mais rápido e estável do mercado. Desenvolvido para Android TV, FireStick e Smartphones.</p>
+                <div class="cta-group">
+                    <a href="#downloads" class="btn-main btn-primary">
+                        <i class="fab fa-android"></i> Baixar APK
+                    </a>
+                    <a href="#ativar" class="btn-main btn-outline">
+                        <i class="fas fa-key"></i> Ativar Dispositivo
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activation Section -->
+        <section id="ativar">
+            <div class="section-title">
+                <h2>Ativação TYPLAY</h2>
+                <p>Insira os dados do seu dispositivo para vincular sua lista.</p>
+            </div>
+            <div class="activation-card">
+                <form id="activation-form">
+                    <div class="form-group">
+                        <label>Endereço MAC</label>
+                        <input type="text" placeholder="00:11:22:33:44:55" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Device Key / Senha</label>
+                        <input type="password" placeholder="••••••" required>
+                    </div>
+                    <button type="submit" class="btn-main btn-primary" style="width: 100%;">
+                        Acessar Gestão de Playlist
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section style="background: rgba(255,255,255,0.02);">
+            <div class="section-title">
+                <h2>Por que escolher o TYPLAY?</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto;">
+                <div class="activation-card" style="padding: 2rem; text-align: center;">
+                    <i class="fas fa-bolt" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <h3>Ultra Rápido</h3>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">Troca de canais instantânea e carregamento otimizado.</p>
+                </div>
+                <div class="activation-card" style="padding: 2rem; text-align: center;">
+                    <i class="fas fa-tv" style="font-size: 2.5rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                    <h3>4K Nativo</h3>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">Suporte total a conteúdos em alta definição e HDR.</p>
+                </div>
+                <div class="activation-card" style="padding: 2rem; text-align: center;">
+                    <i class="fas fa-shield-alt" style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+                    <h3>100% Seguro</h3>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">Seus dados criptografados e playlists protegidas.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Admin/Reseller Dashboard (Hidden by default) -->
+    <div id="reseller-panel">
+        <header style="display: flex; justify-content: space-between; margin-bottom: 2rem; align-items: center;">
+            <h2 class="logo-text">TYPLAY ADMIN</h2>
+            <button class="btn-main btn-outline" onclick="hideDashboard()">Sair</button>
+        </header>
+        
+        <!-- Reuse the previous automation grid structure here -->
+        <div style="display: grid; grid-template-columns: 350px 1fr; gap: 2rem;">
+            <div class="activation-card" style="padding: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;">Novo Cliente</h3>
+                <form id="client-form">
+                    <div class="form-group">
+                        <label>Nome do Cliente</label>
+                        <input type="text" id="client-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>MAC</label>
+                        <input type="text" id="client-mac" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Device Key</label>
+                        <input type="text" id="client-key" required>
+                    </div>
+                    <button type="submit" class="btn-main btn-primary" style="width: 100%;">Salvar</button>
+                </form>
+            </div>
+            <div class="activation-card" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3>Gestão de Clientes</h3>
+                    <span id="client-count" style="font-size: 0.8rem; color: var(--text-secondary);">0 clientes</span>
+                </div>
+                <div id="client-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loader Overlay -->
+    <div id="loader" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 1000;">
+        <div style="width: 50px; height: 50px; border: 5px solid var(--glass-border); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+        <p id="loader-text" style="margin-top: 1.5rem; font-weight: 600; color: white;">Processando...</p>
+    </div>
+
+    <style>
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+
+
+    <footer>
+        <p>&copy; 2026 TYPLAY. Todos os direitos reservados. Desenvolvido para Alta Performance.</p>
+    </footer>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>

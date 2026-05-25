@@ -1,0 +1,49 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Android build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+
+# APK files (não subir APKs no git)
+*.apk
+*.aab
+
+# Firebase
+.firebase/
+.firebaserc.local
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.local
+
+# Extraídos
+apk_extracted/
+ibopro_extracted/
+vizzion_ref_extracted/
+vizzion.zip
+
+# Logs de deploy
+deploy_output.txt
+final_deploy_log.txt

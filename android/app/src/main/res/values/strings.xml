@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PlayTV</string>
+    <string name="title_activity_main">PlayTV</string>
+    <string name="package_name">com.playtv.app</string>
+    <string name="custom_url_scheme">com.playtv.app</string>
+</resources>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VivaPlay | Manage Playlists</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#00d2ff">
+    <style>
+        :root {
+            --primary: #e50914;
+            --bg: #050505;
+            --surface: #141414;
+            --text: #ffffff;
+            --text-dim: #a0a0a0;
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        
+        /* Header */
+        .header{background:rgba(0,0,0,0.9);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05)}
+        .header .logo{display:flex;align-items:center;gap:.75rem;font-size:1.5rem;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+        .header .logo span{color: var(--primary);}
+        .header nav{display:flex;gap:2rem}
+        .header nav a{color:var(--text-dim);text-decoration:none;font-size:.875rem;font-weight:500;transition:.2s}
+        .header nav a:hover,.header nav a.active{color:var(--primary)}
+
+        /* Login Screen */
+        .login-screen{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 80px);padding:2rem}
+        .login-card{width:100%;max-width:460px;background:var(--surface);border-radius:24px;padding:3rem;border:1px solid rgba(255,255,255,0.05);box-shadow: 0 0 40px rgba(229,9,20,0.1)}
+        .login-card h2{font-size:1.8rem;font-weight:900;margin-bottom:.5rem;color:var(--primary)}
+        .login-card p{color:var(--text-dim);font-size:.9rem;margin-bottom:2rem;line-height:1.6}
+        
+        .form-group{margin-bottom:1.5rem}
+        .form-group label{display:block;font-size:.7rem;font-weight:700;color:var(--text-dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:1px}
+        .form-group input{width:100%;padding:1rem;background:#000;border:1px solid #333;border-radius:12px;color:#fff;font-size:1rem;outline:none;transition:.2s}
+        .form-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(229,9,20,.1)}
+
+        .btn-primary{width:100%;padding:1rem;background:var(--primary);border:none;border-radius:12px;color:#fff;font-weight:700;font-size:1rem;cursor:pointer;transition:.2s;text-transform:uppercase;letter-spacing:1px}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(229,9,20,.3)}
+        
+        .btn-danger{background:transparent;border: 1px solid #333; color:#ff4444;padding:.6rem 1rem;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:600;transition:.2s}
+        .btn-danger:hover{background:#ff4444; color:#fff; border-color:#ff4444}
+        
+        .btn-outline{background:transparent;border:1px solid #333;color:#fff;padding:.75rem 1.5rem;border-radius:10px;cursor:pointer;font-weight:600;font-size:.875rem;transition:.2s}
+        .btn-outline:hover{background:var(--primary); border-color:var(--primary)}
+
+        /* Dashboard */
+        .dashboard{display:none;padding:3rem 2rem;max-width:1000px;margin:0 auto}
+        .device-info{background:var(--surface);border-radius:24px;padding:2.5rem;border:1px solid rgba(255,255,255,0.05);margin-bottom:3rem}
+        .device-info h3{font-size:1.2rem;font-weight:700;margin-bottom:2rem;color:var(--text-dim)}
+        .device-row{display:flex;gap:3rem;flex-wrap:wrap}
+        .device-field{flex:1;min-width:200px}
+        .device-field label{font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px}
+        .device-field .value{font-size:1.4rem;font-weight:900;color:var(--primary);margin-top:.5rem;font-family:monospace}
+        
+        .playlists-section h3{font-size:1.5rem;font-weight:900;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between}
+        
+        .playlist-card{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:20px;padding:2rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;transition:.2s}
+        .playlist-info h4{font-size:1.2rem;font-weight:700;margin-bottom:.5rem}
+        .playlist-info p{font-size:.85rem;color:var(--text-dim);word-break:break-all}
+        
+        .empty-state{text-align:center;padding:5rem 2rem;color:var(--text-dim)}
+        .empty-state i{font-size:4rem;margin-bottom:1.5rem;opacity:.2}
+
+        @media(max-width:768px){
+            .header{padding: 1rem;}
+            .header nav{display:none}
+            .dashboard{padding: 1.5rem 1rem;}
+            .device-row{gap: 1.5rem;}
+            .device-field .value { font-size: 1.2rem; }
+            .playlist-card { flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 1.5rem; }
+            .btn-danger { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-play-circle" style="color:#00d2ff"></i>
+            <span>VivaPlay</span>
+        </div>
+        <nav>
+            <a href="#" class="active">Manage Playlists</a>
+        </nav>
+        <button class="btn-outline" id="btn-logout" style="display:none" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Sair
+        </button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="login-screen" id="login-screen">
+        <div class="login-card">
+            <h1 style="color:var(--primary);margin-bottom:0.5rem">Gerenciar Playlists</h1>
+            <p style="color:var(--text-dim);margin-bottom:1.5rem;font-size:0.9rem">
+                Entre com o MAC Address e a Device Key exibidos no seu aplicativo VivaPlay. <span style="color:var(--primary);font-weight:bold">v2.1</span>
+            </p>
+            <div id="login-alert" class="alert alert-error"></div>
+            <div class="form-group">
+                <label>MAC Address</label>
+                <input type="text" id="inp-mac" placeholder="Ex: VP:A1:B2:C3:D4">
+            </div>
+            <div class="form-group">
+                <label>Device Key</label>
+                <input type="text" id="inp-key" placeholder="Ex: 123456">
+            </div>
+            <button class="btn-primary" onclick="doLogin()">
+                <i class="fas fa-sign-in-alt"></i> Acessar Dispositivo
+            </button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard" id="dashboard">
+        <div class="device-info">
+            <h3><i class="fas fa-tv"></i> Informações do Dispositivo</h3>
+            <div class="device-row">
+                <div class="device-field">
+                    <label>MAC Address</label>
+                    <div class="value" id="d-mac">-</div>
+                </div>
+                <div class="device-field">
+                    <label>Device Key</label>
+                    <div class="value" id="d-key">-</div>
+                </div>
+                <div class="device-field">
+                    <label>Status</label>
+                    <div class="value" style="color:#00ff88" id="d-status">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="playlists-section">
+            <h3>
+                <span><i class="fas fa-list"></i> Suas Playlists</span>
+                <button class="btn-primary" style="width:auto;padding:.6rem 1.5rem;font-size:.8rem" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i> Adicionar
+                </button>
+            </h3>
+            <div id="dash-alert" class="alert alert-success"></div>
+            <div id="playlists-container"></div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal">
+            <h3><i class="fas fa-plus-circle"></i> Adicionar Playlist</h3>
+            <div class="form-group">
+                <label>Nome da Playlist</label>
+                <input type="text" id="m-name" placeholder="Ex: Minha Lista Principal">
+            </div>
+            <div class="form-group">
+                <label>URL da Playlist (M3U / M3U8 / Xtream)</label>
+                <input type="text" id="m-url" placeholder="http://servidor.com/get.php?username=...">
+            </div>
+            <div style="display:flex;gap:1rem;margin-top:1.5rem">
+                <button class="btn-primary" style="flex:1" onclick="addPlaylist()">Salvar</button>
+                <button class="btn-outline" style="flex:1" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        &copy; 2026 VivaPlay. Todos os direitos reservados.
+    </div>
+
+    <script type="module">
+        import { db } from './firebase.js';
+        import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
+
+        let currentDevice = null;
+
+        // Normaliza MAC: remove tudo que não é número/letra
+        function normalizeMAC(mac) {
+            if (!mac) return '';
+            return mac.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        }
+
+        // Restaura sessão salva automaticamente
+        async function tryRestoreSession() {
+            const savedMac = localStorage.getItem('mgr_mac');
+            const savedKey = localStorage.getItem('mgr_key');
+            if (!savedMac || !savedKey) return;
+            try {
+                const docRef = doc(db, "devices", savedMac);
+                const snap = await getDoc(docRef);
+                if (snap.exists() && String(snap.data().key).trim() === String(savedKey).trim()) {
+                    currentDevice = { mac: savedMac, ...snap.data() };
+                    renderDashboard();
+                } else {
+                    localStorage.removeItem('mgr_mac');
+                    localStorage.removeItem('mgr_key');
+                }
+            } catch(e) { console.warn("Sessão inválida:", e.message); }
+        }
+
+        async function doLogin() {
+            const rawMac = document.getElementById('inp-mac').value.trim();
+            const key = document.getElementById('inp-key').value.trim();
+            const alertEl = document.getElementById('login-alert');
+
+            if (!rawMac || !key) { showAlert(alertEl, 'Preencha todos os campos.', 'error'); return; }
+
+            const mac = normalizeMAC(rawMac);
+            try {
+                const docRef = doc(db, "devices", mac);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    if (String(docSnap.data().key).trim() === String(key).trim()) {
+                        currentDevice = { mac: docSnap.id, ...docSnap.data() };
+                        localStorage.setItem('mgr_mac', mac);
+                        localStorage.setItem('mgr_key', key);
+                        renderDashboard();
+                    } else {
+                        showAlert(alertEl, 'Chave do dispositivo incorreta.', 'error');
+                    }
+                } else {
+                    // AUTO-REGISTRO
+                    const newData = { key, status: 'active', createdAt: new Date().toISOString(), playlists: [] };
+                    await setDoc(docRef, newData);
+                    currentDevice = { mac, ...newData };
+                    localStorage.setItem('mgr_mac', mac);
+                    localStorage.setItem('mgr_key', key);
+                    renderDashboard();
+                    showAlert(document.getElementById('dash-alert'), 'Dispositivo ativado com sucesso!', 'success');
+                }
+            } catch (err) {
+                showAlert(alertEl, 'Erro: ' + err.message, 'error');
+            }
+        }
+
+        function renderDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('btn-logout').style.display = 'block';
+
+            document.getElementById('d-mac').textContent = currentDevice.mac.match(/.{1,2}/g).join(':');
+            document.getElementById('d-key').textContent = currentDevice.key;
+            document.getElementById('d-status').textContent = currentDevice.status === 'active' ? '● Ativo' : '● Inativo';
+
+            renderPlaylists();
+        }
+
+        function renderPlaylists() {
+            const container = document.getElementById('playlists-container');
+            if (!currentDevice.playlists || currentDevice.playlists.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <p>Nenhuma playlist cadastrada.<br>Clique em "Adicionar" para começar.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = currentDevice.playlists.map(p => `
+                <div class="playlist-card">
+                    <div class="playlist-info">
+                        <h4><i class="fas fa-play-circle" style="color:#00d2ff;margin-right:.5rem"></i>${p.name}</h4>
+                        <p>${p.url}</p>
+                    </div>
+                    <div class="playlist-actions">
+                        <button class="btn-danger" onclick="removePlaylist('${p.id}')">
+                            <i class="fas fa-trash"></i> Remover
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddModal() { document.getElementById('add-modal').classList.add('show'); }
+        function closeModal() { document.getElementById('add-modal').classList.remove('show'); }
+
+        async function addPlaylist() {
+            alert("Iniciando salvamento...");
+            const nameEl = document.getElementById('m-name');
+            const urlEl = document.getElementById('m-url');
+            const name = nameEl.value.trim();
+            const url = urlEl.value.trim();
+            
+            if (!url) { alert('Por favor, cole a URL da sua playlist (M3U).'); return; }
+
+            if (!currentDevice || !currentDevice.mac) {
+                alert("Erro: Sessão do dispositivo expirou. Faça login novamente.");
+                location.reload();
+                return;
+            }
+
+            try {
+                const newPlaylist = {
+                    id: Date.now().toString(),
+                    name: name || 'Minha Lista',
+                    url: url,
+                    addedAt: new Date().toISOString()
+                };
+
+                alert("Salvando na nuvem para o MAC: " + currentDevice.mac);
+                
+                // Import setDoc from modular SDK if not there (I'll add it to the import list)
+                const docRef = doc(db, "devices", currentDevice.mac);
+                
+                // Usar as listas atuais + a nova
+                const updatedPlaylists = currentDevice.playlists ? [...currentDevice.playlists, newPlaylist] : [newPlaylist];
+
+                await setDoc(docRef, {
+                    playlists: updatedPlaylists
+                }, { merge: true });
+
+                alert("Sucesso! Playlist salva.");
+
+                // Atualizar estado local
+                currentDevice.playlists = updatedPlaylists;
+                
+                renderPlaylists();
+                closeModal();
+                
+                nameEl.value = '';
+                urlEl.value = '';
+                
+                showAlert(document.getElementById('dash-alert'), 'Playlist salva com sucesso!', 'success');
+            } catch (err) { 
+                console.error("Erro ao salvar:", err);
+                alert('ERRO AO SALVAR: ' + err.message); 
+            }
+        }
+
+        async function removePlaylist(id) {
+            if (!confirm('Tem certeza que deseja remover esta playlist?')) return;
+            try {
+                const updatedPlaylists = currentDevice.playlists.filter(p => p.id !== id);
+                
+                const docRef = doc(db, "devices", currentDevice.mac);
+                await updateDoc(docRef, {
+                    playlists: updatedPlaylists
+                });
+
+                currentDevice.playlists = updatedPlaylists;
+                renderPlaylists();
+                showAlert(document.getElementById('dash-alert'), 'Playlist removida.', 'success');
+            } catch (err) { 
+                console.error("Erro ao remover:", err);
+                alert('Erro ao remover.'); 
+            }
+        }
+
+        function logout() {
+            currentDevice = null;
+            localStorage.removeItem('mgr_mac');
+            localStorage.removeItem('mgr_key');
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('btn-logout').style.display = 'none';
+        }
+
+        function showAlert(el, msg, type) {
+            el.textContent = msg;
+            el.className = `alert alert-${type}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+
+        // Attach functions to window for inline HTML access
+        window.doLogin = doLogin;
+        window.openAddModal = openAddModal;
+        window.closeModal = closeModal;
+        window.addPlaylist = addPlaylist;
+        window.removePlaylist = removePlaylist;
+        window.logout = logout;
+    </script>
+</body>
+</html>

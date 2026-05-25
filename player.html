@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>VIVA PLAY - IBO CLONE</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="capacitor.js"></script>
+    
+    <style>
+        :root {
+            --primary: #e50914; /* IBO Red */
+            --bg: #050505;
+            --surface: #141414;
+            --surface-hover: #222222;
+            --text: #ffffff;
+            --text-dim: #a0a0a0;
+            --sidebar-w: 100px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .page {
+            position: fixed;
+            inset: 0;
+            display: none;
+            overflow: hidden;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(1.02); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* SPLASH SCREEN - IBO STYLE */
+        #pg-splash {
+            background: #000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .splash-logo {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .splash-logo::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid var(--primary);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        .splash-logo i {
+            font-size: 5rem;
+            color: var(--primary);
+        }
+
+        .splash-text {
+            margin-top: 2rem;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* DASHBOARD LAYOUT */
+        .ch-layout {
+            display: flex;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        @media (orientation: portrait) {
+            .ch-layout { flex-direction: column; }
+            .cat-list { width: 100%; height: 60px; display: flex; margin-right: 0; margin-bottom: 1rem; overflow-x: auto; overflow-y: hidden; padding: 0.5rem; }
+            .cat-item { margin-bottom: 0; margin-right: 0.5rem; padding: 0.5rem 1.2rem; white-space: nowrap; }
+            .cat-item span { margin-left: 0.5rem; font-size: 0.7rem; }
+        }
+        
+        .main-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, #1a0505, #000);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 0;
+            gap: 1.5rem;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .side-item {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+        }
+
+        .side-item:hover, .side-item.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+            transform: translateX(5px);
+        }
+
+        /* MAIN CONTENT */
+        .content {
+            flex: 1;
+            padding: 2rem 3rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255,255,255,0.05);
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        .user-info span { color: var(--primary); font-weight: 600; }
+
+        .time-date { text-align: right; }
+        #clock { font-size: 1.8rem; font-weight: 900; }
+        #date { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; }
+
+        /* DASHBOARD CARDS */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            flex: 1;
+        }
+
+        .dash-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+            min-height: 220px;
+        }
+
+        .dash-card:hover, .dash-card:focus {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            background: #1f1f1f;
+            outline: none;
+        }
+
+        .dash-card i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(229, 9, 20, 0.3);
+        }
+
+        /* MOBILE RESPONSIVENESS */
+        @media (max-width: 900px) {
+            :root { --sidebar-w: 70px; }
+            .side-item { width: 50px; height: 50px; font-size: 1.2rem; }
+            .content { padding: 1.5rem; }
+            .dashboard-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+            .dash-card { padding: 1.5rem; min-height: 180px; }
+            .dash-card i { font-size: 2.5rem; }
+            .dash-card span { font-size: 1rem; }
+            .top-bar { margin-bottom: 1.5rem; }
+            .user-info { font-size: 0.75rem; padding: 0.5rem 1rem; }
+        }
+
+        /* PORTRAIT (VERTICAL) MODE */
+        @media (orientation: portrait) {
+            .main-layout { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                height: 70px;
+                flex-direction: row;
+                padding: 0 1rem;
+                justify-content: space-around;
+                border-right: none;
+                border-top: 1px solid rgba(255,255,255,0.05);
+                order: 2; /* Sidebar at bottom */
+            }
+            .side-item { width: 50px; height: 50px; transform: none !important; }
+            .content { flex: 1; padding: 1.5rem; order: 1; overflow-y: auto; }
+            .top-bar { flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
+            .time-date { text-align: left; }
+            .dashboard-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .dash-card { min-height: 120px; flex-direction: row; justify-content: flex-start; gap: 2rem; padding: 1.5rem; }
+            .dash-card i { font-size: 2rem; }
+            
+            /* Activation portrait */
+            .act-container { padding: 1.5rem; border-radius: 20px; }
+            .act-title { font-size: 1.5rem; }
+            .act-value { font-size: 1.2rem; }
+            .act-qr { width: 140px; margin: 0 auto; }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            .sidebar { padding: 1rem 0; gap: 0.5rem; }
+            .side-item { width: 44px; height: 44px; }
+            .top-bar { margin-bottom: 1rem; }
+            .dashboard-grid { gap: 0.8rem; }
+            .dash-card { min-height: 140px; padding: 1rem; gap: 0.5rem; }
+            .dash-card i { font-size: 2rem; }
+        }
+
+        /* ACTIVATION PAGE COMPACT */
+        #pg-act {
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .act-container {
+            display: flex;
+            flex-direction: row;
+            gap: 2rem;
+            align-items: center;
+            max-width: 95vw;
+            max-height: 95vh;
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(229,9,20,0.1);
+            overflow: hidden;
+        }
+
+        .act-card { flex: 1; text-align: left; min-width: 0; }
+        .act-qr {
+            width: 150px;
+            height: 150px;
+            background: #fff;
+            padding: 8px;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+        .act-qr img { width: 100%; height: 100%; }
+
+        @media (max-width: 800px) and (orientation: portrait) {
+            .act-container { flex-direction: column; text-align: center; padding: 1.5rem; }
+            .act-card { text-align: center; }
+            .act-qr { width: 140px; height: 140px; }
+        }
+
+        @media (max-height: 500px) {
+            .act-container { padding: 0.8rem 1.5rem; gap: 1.5rem; }
+            .act-title { font-size: 1.3rem !important; margin-bottom: 0.3rem !important; }
+            .act-subtitle { font-size: 0.75rem !important; margin-bottom: 0.5rem !important; line-height: 1.2 !important; }
+            .act-info-box { padding: 0.5rem 1rem !important; margin-bottom: 0.3rem !important; }
+            .act-value { font-size: 1.1rem !important; }
+            .act-qr { width: 100px; height: 100px; }
+        }
+
+
+        .act-title { font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem; color: var(--primary); }
+        .act-subtitle { color: var(--text-dim); margin-bottom: 1.2rem; line-height: 1.4; font-size: 0.9rem; }
+
+        .act-info-box {
+            background: rgba(0,0,0,0.5);
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .act-label { font-size: 0.6rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; }
+        .act-value { font-size: 1.5rem; font-weight: 900; color: #fff; font-family: monospace; }
+
+        /* PLAYER */
+        #pg-player { background: #000; }
+        #vid { width: 100%; height: 100%; }
+        
+        .player-ctrl {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            padding: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+        
+        .player-ctrl.active { opacity: 1; pointer-events: all; }
+        
+        .ch-logo-small { width: 60px; height: 60px; object-fit: contain; border-radius: 10px; background: #111; }
+        .ch-info-small h2 { font-size: 1.5rem; font-weight: 600; }
+        .ch-info-small p { color: var(--primary); font-size: 0.9rem; }
+
+        /* TOAST */
+        #toast {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            padding: 0.8rem 2.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            z-index: 100000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+    <!-- SPLASH SCREEN -->
+    <div id="pg-splash" class="page active">
+        <div class="splash-logo">
+            <i class="fas fa-play"></i>
+        </div>
+        <div class="splash-text" id="splash-title">VIVA PLAY</div>
+        <div style="margin-top: 1rem; color: var(--text-dim);" id="splash-status">Iniciando sistema...</div>
+        
+        <!-- Info debug para o usuário -->
+        <div id="splash-debug" style="margin-top: 2rem; font-family: monospace; font-size: 0.8rem; color: var(--primary); display: none;">
+            MAC: <span id="debug-mac">--</span><br>
+            KEY: <span id="debug-key">--</span>
+        </div>
+    </div>
+
+    <!-- ACTIVATION -->
+    <div id="pg-act" class="page">
+        <div class="act-container">
+            <div class="act-card">
+                <div class="act-title">VIVA PLAY</div>
+                <div class="act-subtitle">Acesse o painel de gestão e adicione sua playlist usando os dados abaixo ou aponte para o QR Code.</div>
+                
+                <div class="act-info-box">
+                    <span class="act-label">Endereço MAC</span>
+                    <span class="act-value" id="mac-val">------------</span>
+                </div>
+                
+                <div class="act-info-box">
+                    <span class="act-label">Chave do Dispositivo</span>
+                    <span class="act-value" id="key-val">------</span>
+                </div>
+                
+                <div style="color: var(--primary); font-weight: 600; margin-top: 1rem; font-size: 0.85rem;" id="act-link">vivaplay-c2326.web.app/manage.html</div>
+            </div>
+            <div class="act-qr" id="qrcode" style="display:flex;align-items:center;justify-content:center;"></div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="pg-home" class="page">
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="side-item active"><i class="fas fa-home"></i></div>
+                <div class="side-item" onclick="openSection('live')"><i class="fas fa-tv"></i></div>
+                <div class="side-item" onclick="openSection('movie')"><i class="fas fa-film"></i></div>
+                <div class="side-item" onclick="openSection('series')"><i class="fas fa-layer-group"></i></div>
+                <div class="side-item" onclick="go('pg-settings')"><i class="fas fa-cog"></i></div>
+                <div class="side-item" style="margin-top: auto;" onclick="location.reload()"><i class="fas fa-power-off"></i></div>
+            </div>
+            
+            <div class="content">
+                <div class="top-bar">
+                    <div class="user-info">
+                        Status: <span>ATIVO</span> | Expira em: <span>ILIMITADO</span>
+                    </div>
+                    <div class="time-date">
+                        <div id="clock">00:00</div>
+                        <div id="date">Quarta, 06 de Maio</div>
+                    </div>
+                </div>
+                
+                <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 2.5rem;">OLÁ, <span style="color: var(--primary);">VIVA PLAY</span></h1>
+                
+                <div class="dashboard-grid">
+                    <div class="dash-card" onclick="openSection('live')">
+                        <i class="fas fa-tv"></i>
+                        <span>TV Ao Vivo</span>
+                        <div class="count" id="cnt-live">0 Canais</div>
+                    </div>
+                    <div class="dash-card" onclick="openSection('movie')">
+                        <i class="fas fa-film"></i>
+                        <span>Filmes</span>
+                        <div class="count" id="cnt-movie">0 Títulos</div>
+                    </div>
+                    <div class="dash-card" onclick="openSection('series')">
+                        <i class="fas fa-layer-group"></i>
+                        <span>Séries</span>
+                        <div class="count" id="cnt-series">0 Séries</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT LIST (CHANNELS/FILMES) -->
+    <div id="pg-list" class="page">
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="side-item" onclick="go('pg-home')"><i class="fas fa-arrow-left"></i></div>
+                <div class="side-item active" id="side-type-icon"><i class="fas fa-tv"></i></div>
+            </div>
+            
+            <div class="content">
+                <div class="top-bar">
+                    <h1 id="list-title" style="font-size: 2rem; font-weight: 900;">CANAIS</h1>
+                    <div class="user-info" id="list-count">0 itens encontrados</div>
+                </div>
+                
+                <div class="ch-layout">
+                    <div class="cat-list" id="cat-list">
+                        <!-- Categorias via JS -->
+                    </div>
+                    <div class="ch-grid" id="ch-grid">
+                        <!-- Canais via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAYER PAGE -->
+    <div id="pg-player" class="page">
+        <video id="vid" autoplay playsinline controls></video>
+        <div class="player-ctrl" id="player-ctrl">
+            <img id="player-logo" class="ch-logo-small" src="">
+            <div class="ch-info-small">
+                <h2 id="player-name">Carregando...</h2>
+                <p id="player-cat">Categoria</p>
+            </div>
+            <div style="margin-left: auto; display: flex; gap: 1rem;">
+                <button onclick="stopPlayer()" style="background: var(--primary); border: none; color: #fff; padding: 0.8rem 2rem; border-radius: 12px; font-weight: 600; cursor: pointer;">VOLTAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // CONFIG
+        const CONFIG = {
+            apiKey: "AIzaSyDlZo2NltKRMyPALXmcxowzQ-ORaTQpDx4",
+            authDomain: "vivaplay-c2326.firebaseapp.com",
+            projectId: "vivaplay-c2326",
+            storageBucket: "vivaplay-c2326.firebasestorage.app",
+            messagingSenderId: "306571975785",
+            appId: "1:306571975785:web:f7cebc29a5ac3f38f9d6f8"
+        };
+
+        firebase.initializeApp(CONFIG);
+        const db = firebase.firestore();
+
+        // STATE
+        let device = null;
+        let playlist = [];
+        let currentType = 'live';
+        let hlsPlayer = null;
+        let ctrlTimer = null;
+
+        const vid = document.getElementById('vid');
+
+        // NAVIGATION
+        function go(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        // GLOBAL ERROR HANDLER
+        window.onerror = function(msg, url, line) {
+            const status = document.getElementById('splash-status');
+            if (status) status.innerHTML = `<span style="color:#ff4444">ERRO JS: ${msg} (Linha ${line})</span>`;
+            return false;
+        };
+
+        // Controle do listener do Firestore
+        let _unsubscribeSnapshot = null;
+
+        // SETUP DEVICE - MAC 100% NUMÉRICO, nunca muda
+        function setupDevice() {
+            let mac = localStorage.getItem('vp_mac');
+            let key = localStorage.getItem('vp_key');
+
+            // Gera MAC apenas com números se não existir ou for formato antigo
+            const isNumericMac = mac && /^\d{10,12}$/.test(mac);
+            if (!isNumericMac) {
+                mac = Array.from({length: 12}, () => Math.floor(Math.random() * 10)).join('');
+                key = Math.floor(100000 + Math.random() * 900000).toString();
+                localStorage.setItem('vp_mac', mac);
+                localStorage.setItem('vp_key', key);
+            }
+            return { mac, key };
+        }
+
+        // INITIALIZATION
+        async function init() {
+            const status = document.getElementById('splash-status');
+            go('pg-splash');
+            
+            // Cancela polling anterior se existir
+            if (_unsubscribeSnapshot) { clearInterval(_unsubscribeSnapshot); _unsubscribeSnapshot = null; }
+
+            try {
+                const { mac, key } = setupDevice();
+
+                // === NÍVEL 1: CACHE LOCAL (Instantâneo) ===
+                const cachedUrl = localStorage.getItem('vp_playlist_url');
+                if (cachedUrl) {
+                    status.innerText = "Carregando lista salva...";
+                    updateClock(); setInterval(updateClock, 1000);
+                    loadM3U(cachedUrl);
+                    return; // Carregou do cache, pronto!
+                }
+
+                // Configurar tela de ativação
+                document.getElementById('mac-val').innerText = mac;
+                document.getElementById('key-val').innerText = key;
+                document.getElementById('debug-mac').innerText = mac;
+                document.getElementById('debug-key').innerText = key;
+                setTimeout(() => { document.getElementById('splash-debug').style.display = 'block'; }, 1500);
+
+                const manageUrl = 'https://vivaplay-c2326.web.app/manage.html';
+                document.getElementById('act-link').innerText = manageUrl.replace('https://','');
+                if (typeof QRCode !== 'undefined') {
+                    document.getElementById('qrcode').innerHTML = '';
+                    try {
+                        new QRCode(document.getElementById("qrcode"), {
+                            text: manageUrl, width: 140, height: 140,
+                            colorDark: "#000000", colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.H : 1
+                        });
+                    } catch(e) {}
+                }
+
+                // === NÍVEL 2: FIRESTORE (Verificação direta) ===
+                status.innerText = "Verificando servidor... (MAC: " + mac + ")";
+                const docRef = db.collection('devices').doc(mac);
+                try {
+                    const snap = await Promise.race([
+                        docRef.get(),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 8000))
+                    ]);
+                    
+                    if (!snap.exists) {
+                        await docRef.set({ key, status: 'active', createdAt: new Date().toISOString(), playlists: [] });
+                    } else {
+                        const data = snap.data();
+                        if (data.playlists && data.playlists.length > 0) {
+                            // Encontrou playlist no servidor!
+                            localStorage.setItem('vp_playlist_url', data.playlists[0].url);
+                            device = data;
+                            updateClock(); setInterval(updateClock, 1000);
+                            loadM3U(data.playlists[0].url);
+                            return;
+                        }
+                    }
+                } catch(e) {
+                    console.warn("Firebase:", e.message);
+                }
+
+                // === NÍVEL 3: POLLING (Espera ativa) ===
+                go('pg-act');
+                status.innerText = "";
+                
+                _unsubscribeSnapshot = setInterval(async () => {
+                    try {
+                        const snap = await docRef.get();
+                        if (snap.exists) {
+                            const data = snap.data();
+                            if (data.playlists && data.playlists.length > 0) {
+                                clearInterval(_unsubscribeSnapshot);
+                                _unsubscribeSnapshot = null;
+                                localStorage.setItem('vp_playlist_url', data.playlists[0].url);
+                                device = data;
+                                loadM3U(data.playlists[0].url);
+                            }
+                        }
+                    } catch(e) {}
+                }, 5000);
+
+                updateClock(); setInterval(updateClock, 1000);
+
+            } catch (err) {
+                console.error("Init Error:", err);
+                status.innerHTML = `<span style="color:#ff4444">Erro: ${err.message}</span><br><button onclick="init()" style="margin-top:10px;padding:8px 20px;background:#e50914;border:none;color:#fff;border-radius:8px;cursor:pointer">TENTAR NOVAMENTE</button>`;
+            }
+        }
+
+        async function loadM3U(url) {
+            const statusEl = document.getElementById('splash-status');
+            console.log("loadM3U:", url);
+            statusEl.innerText = "Baixando lista de canais...";
+            go('pg-splash');
+
+            try {
+                let text = "";
+                
+                // MÉTODO 1: Capacitor Nativo (Android)
+                const hasCapacitor = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+                if (hasCapacitor) {
+                    try {
+                        statusEl.innerText = "Conectando (Modo Nativo)...";
+                        const { CapacitorHttp } = window.Capacitor.Plugins;
+                        const response = await CapacitorHttp.get({ url, connectTimeout: 15000, readTimeout: 15000 });
+                        if (response && response.data && response.data.length > 50) text = response.data;
+                    } catch(e) { console.warn("Nativo falhou:", e.message); }
+                }
+
+                // MÉTODO 2: Fetch direto (funciona se não tiver CORS)
+                if (!text) {
+                    try {
+                        statusEl.innerText = "Tentando conexão direta...";
+                        const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+                        if (res.ok) { const t = await res.text(); if (t.length > 50) text = t; }
+                    } catch(e) { console.warn("Direto falhou:", e.message); }
+                }
+
+                // MÉTODO 3: Proxy allorigins
+                if (!text) {
+                    try {
+                        statusEl.innerText = "Proxy 1/3...";
+                        const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(12000) });
+                        if (res.ok) { const t = await res.text(); if (t.length > 50) text = t; }
+                    } catch(e) { console.warn("Proxy1 falhou:", e.message); }
+                }
+
+                // MÉTODO 4: Proxy corsproxy.io
+                if (!text) {
+                    try {
+                        statusEl.innerText = "Proxy 2/3...";
+                        const res = await fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(12000) });
+                        if (res.ok) { const t = await res.text(); if (t.length > 50) text = t; }
+                    } catch(e) { console.warn("Proxy2 falhou:", e.message); }
+                }
+
+                // MÉTODO 5: Proxy thingproxy
+                if (!text) {
+                    try {
+                        statusEl.innerText = "Proxy 3/3...";
+                        const res = await fetch(`https://thingproxy.freeboard.io/fetch/${url}`, { signal: AbortSignal.timeout(12000) });
+                        if (res.ok) { const t = await res.text(); if (t.length > 50) text = t; }
+                    } catch(e) { console.warn("Proxy3 falhou:", e.message); }
+                }
+                
+                if (!text || text.length < 50) {
+                    throw new Error("Nenhum servidor conseguiu baixar a lista. Verifique se a URL da playlist está correta.");
+                }
+                
+                statusEl.innerText = "Processando canais... (Pode demorar um pouco)";
+                await parseM3UAsync(text);
+                
+                // Atualizar contadores
+                const live = playlist.filter(i => i.type === 'live').length;
+                const movie = playlist.filter(i => i.type === 'movie').length;
+                const series = playlist.filter(i => i.type === 'series').length;
+
+                document.getElementById('cnt-live').innerText = `${live} Canais`;
+                document.getElementById('cnt-movie').innerText = `${movie} Títulos`;
+                document.getElementById('cnt-series').innerText = `${series} Séries`;
+                
+                go('pg-home');
+                showToast("Lista carregada com sucesso!");
+            } catch (e) {
+                console.error("Erro fatal no loadM3U:", e);
+                statusEl.innerHTML = `<span style="color:#ff4444">Falha ao carregar lista:<br>${e.message}</span><br><button onclick="init()" style="margin-top:12px;padding:8px 24px;background:#e50914;border:none;color:#fff;border-radius:8px;cursor:pointer;font-size:1rem">TENTAR NOVAMENTE</button>`;
+            }
+        }
+
+        // Parser assíncrono para não travar a UI
+        async function parseM3UAsync(data) {
+            playlist = [];
+            const lines = data.split('\n');
+            let current = {};
+            
+            // Processar em blocos de 500 linhas para manter a UI responsiva
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                
+                if (line.startsWith('#EXTINF:')) {
+                    const name = line.split(',').pop().trim();
+                    const logo = (line.match(/tvg-logo="([^"]*)"/) || [])[1] || '';
+                    const group = (line.match(/group-title="([^"]*)"/) || [])[1] || 'Geral';
+                    
+                    let type = 'live';
+                    const g = group.toLowerCase();
+                    if (g.includes('filme') || g.includes('movie')) type = 'movie';
+                    else if (g.includes('serie') || g.includes('episod')) type = 'series';
+
+                    current = { name, logo, group, type };
+                } else if (line.startsWith('http')) {
+                    current.url = line;
+                    if (current.name) playlist.push({...current});
+                    current = {};
+                }
+
+                // A cada 500 linhas, devolve o controle para o navegador respirar
+                if (i % 500 === 0) {
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    document.getElementById('splash-status').innerText = `Processando... ${Math.round((i/lines.length)*100)}%`;
+                }
+            }
+        }
+
+        function openSection(type) {
+            currentType = type;
+            const titles = { live: 'CANAIS AO VIVO', movie: 'FILMES', series: 'SÉRIES' };
+            const icons = { live: 'fa-tv', movie: 'fa-film', series: 'fa-layer-group' };
+            
+            document.getElementById('list-title').innerText = titles[type];
+            document.getElementById('side-type-icon').innerHTML = `<i class="fas ${icons[type]}"></i>`;
+            
+            const filtered = playlist.filter(i => i.type === type);
+            
+            // Categorias únicas
+            const groups = ['TODOS', ...new Set(filtered.map(i => i.group))];
+            
+            const catList = document.getElementById('cat-list');
+            catList.innerHTML = groups.map(g => `
+                <div class="cat-item" onclick="filterGroup('${g.replace(/'/g, "\\'")}', this)">
+                    ${g} <span>${g === 'TODOS' ? filtered.length : filtered.filter(x => x.group === g).length}</span>
+                </div>
+            `).join('');
+            
+            filterGroup('TODOS', catList.querySelector('.cat-item'));
+            go('pg-list');
+        }
+
+        function filterGroup(group, el) {
+            if (el) {
+                document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            const filtered = playlist.filter(i => i.type === currentType && (group === 'TODOS' || i.group === group));
+            document.getElementById('list-count').innerText = `${filtered.length} itens encontrados`;
+            
+            const grid = document.getElementById('ch-grid');
+            grid.innerHTML = '';
+            
+            // Renderização progressiva (Chunked rendering)
+            let index = 0;
+            function renderNextChunk() {
+                if (currentType !== document.getElementById('list-title').innerText.toLowerCase().includes('canais') ? 'live' : 'movie') {
+                   // if (index > 0) return; // Parar se mudou de aba (simplificado)
+                }
+
+                const limit = Math.min(index + 40, filtered.length);
+                const chunk = filtered.slice(index, limit);
+                
+                const html = chunk.map(item => `
+                    <div class="ch-item" onclick="play('${btoa(encodeURIComponent(item.url))}', '${item.name.replace(/'/g, "")}', '${item.logo}', '${item.group}')">
+                        <img src="${item.logo}" loading="lazy" onerror="this.src='https://cdn-icons-png.flaticon.com/512/716/716429.png'">
+                        <span>${item.name}</span>
+                    </div>
+                `).join('');
+                
+                grid.insertAdjacentHTML('beforeend', html);
+                index = limit;
+
+                if (index < filtered.length) {
+                    requestAnimationFrame(renderNextChunk);
+                }
+            }
+            renderNextChunk();
+        }
+
+        // PLAYER
+        function play(urlBase64, name, logo, group) {
+            const url = decodeURIComponent(atob(urlBase64));
+            document.getElementById('player-name').innerText = name;
+            document.getElementById('player-cat').innerText = group;
+            document.getElementById('player-logo').src = logo;
+            
+            go('pg-player');
+            
+            if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+            vid.src = '';
+
+            if (Hls.isSupported() && url.includes('m3u8')) {
+                hlsPlayer = new Hls();
+                hlsPlayer.loadSource(url);
+                hlsPlayer.attachMedia(vid);
+                hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => vid.play());
+            } else {
+                vid.src = url;
+                vid.play();
+            }
+
+            showControls();
+        }
+
+        function showControls() {
+            const ctrl = document.getElementById('player-ctrl');
+            ctrl.classList.add('active');
+            clearTimeout(ctrlTimer);
+            ctrlTimer = setTimeout(() => ctrl.classList.remove('active'), 5000);
+        }
+
+        function stopPlayer() {
+            vid.pause();
+            vid.src = '';
+            if (hlsPlayer) hlsPlayer.destroy();
+            go('pg-list');
+        }
+
+        // UTILS
+        function updateClock() {
+            const now = new Date();
+            const days = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+            const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+            
+            document.getElementById('clock').innerText = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('date').innerText = `${days[now.getDay()]}, ${now.getDate()} de ${months[now.getMonth()]}`;
+        }
+
+        // ANDROID BACK BUTTON
+        document.addEventListener('backbutton', e => {
+            e.preventDefault();
+            const active = document.querySelector('.page.active').id;
+            if (active === 'pg-player') stopPlayer();
+            else if (active === 'pg-list') go('pg-home');
+            else if (active === 'pg-home') /* Exit app? */;
+        });
+
+        vid.addEventListener('click', showControls);
+
+        init();
+    </script>
+</body>
+</html>

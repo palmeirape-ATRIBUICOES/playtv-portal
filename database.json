@@ -1,0 +1,25 @@
+{
+  "devices": [
+    {
+      "mac": "TY:NA:G6:N2:SV",
+      "key": "429501",
+      "playlists": [],
+      "status": "active",
+      "createdAt": "2026-05-06T01:35:20.703Z"
+    },
+    {
+      "mac": "TY:UL:VN:J6:RN",
+      "key": "418467",
+      "playlists": [],
+      "status": "active",
+      "createdAt": "2026-05-06T01:39:17.197Z"
+    },
+    {
+      "mac": "TY:LK:GG:GW:6P",
+      "key": "783182",
+      "playlists": [],
+      "status": "active",
+      "createdAt": "2026-05-06T01:42:41.431Z"
+    }
+  ]
+}
